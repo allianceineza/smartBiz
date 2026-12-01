@@ -10,3 +10,5 @@ Record every decision that affects scope, architecture, database or API. Never d
 | DEC-004 | 2026-12-01 | Prisma is the ORM / migration tool for MySQL. | Typed access, migrations, works with TypeScript. | Proposed – finalize in Phase 5 |
 | DEC-005 | 2026-12-01 | Separate payment tables for customer credits and supplier credits (not one central `payments` table). | Makes it clear which credit each payment belongs to (guide §8 design note). | Proposed – finalize in Phase 5 |
 | DEC-006 | 2026-12-01 | The chatbot uses fixed intents and pre-approved backend functions; no AI-written SQL. | Security and correctness (guide §10.3). | Accepted |
+| DEC-007 | 2026-12-01 | `products.quantity_on_hand` is a cache of the stock ledger, updated in the same transaction with row locks; a reconciliation query verifies it. | Fast stock checks and safe concurrent sales, while the ledger stays the source of truth. | Proposed – finalize in Phase 5 |
+| DEC-008 | 2026-12-01 | Money `DECIMAL(14,2)`, quantities `DECIMAL(12,3)`; `OVERDUE` status is derived, never stored. | Accuracy; avoids stale statuses. | Proposed – finalize in Phase 5 |
