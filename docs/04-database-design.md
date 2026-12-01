@@ -1,6 +1,7 @@
 # SmartBiz AI — Database Design (Phase 5 preview)
 
-> **Status:** DRAFT v0.1 for supervisor review. Finalize after Phase 2 interviews. Target: MySQL 8, InnoDB, `utf8mb4`, accessed through Prisma.
+> **Status:** DRAFT v0.1 for supervisor review. Finalize after Phase 2 interviews. Target: MySQL 8.4, InnoDB, `utf8mb4`, accessed through Prisma.
+> **Note:** ids are implemented as `INT` rather than `BIGINT` (DEC-009). Implemented so far: `users`, `businesses`, `business_users`, `audit_logs`.
 
 ## 1. Design principles
 

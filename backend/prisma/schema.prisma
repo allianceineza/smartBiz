@@ -1,0 +1,92 @@
+// SmartBiz AI database schema.
+// Phase 8 foundation: identity, businesses (tenants), memberships/roles, audit log.
+// Further tables from docs/04-database-design.md are added in later phases,
+// each through its own migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Language {
+  en
+  rw
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  SALES
+  ACCOUNTANT
+}
+
+model User {
+  id                Int            @id @default(autoincrement())
+  fullName          String         @map("full_name") @db.VarChar(120)
+  email             String?        @unique @db.VarChar(191)
+  phone             String?        @unique @db.VarChar(20)
+  passwordHash      String         @map("password_hash") @db.VarChar(255)
+  preferredLanguage Language       @default(en) @map("preferred_language")
+  isActive          Boolean        @default(true) @map("is_active")
+  lastLoginAt       DateTime?      @map("last_login_at")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  memberships       BusinessUser[]
+  auditLogs         AuditLog[]
+
+  @@map("users")
+}
+
+model Business {
+  id                 Int            @id @default(autoincrement())
+  name               String         @db.VarChar(150)
+  phone              String?        @db.VarChar(20)
+  address            String?        @db.VarChar(255)
+  tin                String?        @db.VarChar(20)
+  currency           String         @default("RWF") @db.Char(3)
+  allowNegativeStock Boolean        @default(false) @map("allow_negative_stock")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+  members            BusinessUser[]
+  auditLogs          AuditLog[]
+
+  @@map("businesses")
+}
+
+model BusinessUser {
+  id         Int      @id @default(autoincrement())
+  businessId Int      @map("business_id")
+  userId     Int      @map("user_id")
+  role       Role
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([businessId, userId])
+  @@index([userId])
+  @@map("business_users")
+}
+
+model AuditLog {
+  id         Int       @id @default(autoincrement())
+  businessId Int?      @map("business_id")
+  userId     Int?      @map("user_id")
+  action     String    @db.VarChar(64)
+  entityType String?   @map("entity_type") @db.VarChar(64)
+  entityId   Int?      @map("entity_id")
+  beforeData Json?     @map("before_data")
+  afterData  Json?     @map("after_data")
+  ipAddress  String?   @map("ip_address") @db.VarChar(45)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

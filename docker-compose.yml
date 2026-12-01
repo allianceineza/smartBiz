@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: smartbiz-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass        # development only
+      MYSQL_DATABASE: smartbiz
+      MYSQL_USER: smartbiz
+      MYSQL_PASSWORD: smartbiz             # development only
+    ports:
+      - "3306:3306"
+    volumes:
+      - smartbiz-mysql-data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  smartbiz-mysql-data:
